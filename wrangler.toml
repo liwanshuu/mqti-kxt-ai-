@@ -4,5 +4,5 @@ pages_build_output_dir = "dist"
 
 [[kv_namespaces]]
 binding = "ROOMS_KV"
-id = "REPLACE_WITH_PROD_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+id = "e00f9523ad6e431b83dbc9d29c63d401"
+preview_id = "e00f9523ad6e431b83dbc9d29c63d401"
