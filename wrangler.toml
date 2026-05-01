@@ -1,5 +1,6 @@
 name = "mqti-kxt-pages"
 compatibility_date = "2026-05-01"
+pages_build_output_dir = "dist"
 
 [[durable_objects.bindings]]
 name = "ROOMS_DO"
