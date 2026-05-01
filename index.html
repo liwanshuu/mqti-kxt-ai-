@@ -933,11 +933,30 @@
                 return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, ROOM_CODE_LEN);
             }
 
+            function getOrCreateClientPlayerId() {
+                const key = "MQTI_CLIENT_PLAYER_ID";
+                try {
+                    const existing = String(window.localStorage.getItem(key) || "").trim();
+                    if (existing) return existing;
+                } catch (ignore) {}
+                const created = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+                try {
+                    window.localStorage.setItem(key, created);
+                } catch (ignore) {}
+                return created;
+            }
+
             async function roomApi(path, options) {
-                const res = await fetch(ROOM_API_BASE + path, Object.assign({
+                const req = Object.assign({
                     method: "GET",
                     headers: { "Content-Type": "application/json" }
-                }, options || {}));
+                }, options || {});
+                const method = String(req.method || "GET").toUpperCase();
+                const finalPath = method === "GET"
+                    ? (path + (String(path).includes("?") ? "&" : "?") + "t=" + Date.now())
+                    : path;
+                req.cache = "no-store";
+                const res = await fetch(ROOM_API_BASE + finalPath, req);
                 const text = await res.text();
                 let data = {};
                 try {
@@ -1519,9 +1538,13 @@
                             return;
                         }
                         try {
+                            const joinPlayerId = appState.playerId || getOrCreateClientPlayerId();
                             const data = await roomApi("/join", {
                                 method: "POST",
-                                body: JSON.stringify({ roomCode: code })
+                                body: JSON.stringify({
+                                    roomCode: code,
+                                    playerId: joinPlayerId
+                                })
                             });
                             appState.currentRoomCode = code;
                             appState.playerId = data.playerId;

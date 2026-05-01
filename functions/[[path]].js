@@ -9,6 +9,8 @@ function json(data, status = 200, extraHeaders = {}) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      Pragma: "no-cache",
       ...extraHeaders,
     },
   });
@@ -243,13 +245,36 @@ async function handleRooms(request, env, pathParts) {
   if (request.method === "POST" && pathParts.length === 1 && pathParts[0] === "join") {
     const body = await request.json().catch(() => ({}));
     const roomCode = normalizeRoomCode(body.roomCode);
+    const incomingPlayerId = String(body.playerId || "").trim();
     if (!isValidRoomCode(roomCode)) return json({ ok: false, error: "INVALID_ROOM_CODE" }, 400);
 
     const room = await loadRoom(env, roomCode);
     if (!room) return json({ ok: false, error: "ROOM_NOT_FOUND" }, 404);
+    if (incomingPlayerId && room.players.A === incomingPlayerId) {
+      room.updatedAt = Date.now();
+      await saveRoom(env, room);
+      return json({
+        ok: true,
+        roomCode,
+        playerId: incomingPlayerId,
+        role: "A",
+        room: roomPublicState(room),
+      });
+    }
+    if (incomingPlayerId && room.players.B === incomingPlayerId) {
+      room.updatedAt = Date.now();
+      await saveRoom(env, room);
+      return json({
+        ok: true,
+        roomCode,
+        playerId: incomingPlayerId,
+        role: "B",
+        room: roomPublicState(room),
+      });
+    }
     if (room.players.B) return json({ ok: false, error: "ROOM_FULL" }, 409);
 
-    const joinerPlayerId = genPlayerId();
+    const joinerPlayerId = incomingPlayerId || genPlayerId();
     room.players.B = joinerPlayerId;
     room.updatedAt = Date.now();
     await saveRoom(env, room);
@@ -317,6 +342,24 @@ async function handleRooms(request, env, pathParts) {
         room.answersByIndex[questionIndex] = { A: null, B: null, resolved: false };
       }
       const slot = room.answersByIndex[questionIndex];
+      if (slot[role] === answer) {
+        const record = room.records[questionIndex] || null;
+        return json({
+          ok: true,
+          resolved: Boolean(record),
+          record,
+          answers: { A: slot.A, B: slot.B },
+        });
+      }
+      if (slot.resolved) {
+        const record = room.records[questionIndex] || null;
+        return json({
+          ok: true,
+          resolved: Boolean(record),
+          record,
+          answers: { A: slot.A, B: slot.B },
+        });
+      }
       slot[role] = answer;
       room.updatedAt = Date.now();
 
