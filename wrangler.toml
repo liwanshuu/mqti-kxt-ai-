@@ -1,4 +1,4 @@
-name = "mqti-kxt-aihy"
+name = "mqti-kxt-ai"
 compatibility_date = "2026-05-01"
 main = "functions/_worker.js"
 
