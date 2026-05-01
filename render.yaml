@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mqti-hunyuan-proxy
+    env: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: HUNYUAN_PROXY_PORT
+        value: 8787
+      - key: CORS_ORIGINS
+        sync: false
+      - key: HUNYUAN_API_KEY
+        sync: false
+      - key: HUNYUAN_API_ENDPOINT
+        sync: false

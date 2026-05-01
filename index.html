@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🤝 双人默契挑战</title>
+    <!-- 使用 DaisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <!-- 使用 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+        body { 
+            font-family: 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background-color: #f8fafc; 
+            overflow-x: hidden; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        .page-container {
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: 100dvh;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .bg-custom-gradient {
+            background: linear-gradient(to bottom right, #f8fafc, #e9d5ff, #f0abfc);
+        }
+
+        .card-box {
+            width: 100%;
+            max-width: 28rem;
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.25rem;
+            border-radius: 1.25rem;
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5); 
+        }
+
+        .btn-primary-custom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            height: 2.75rem; /* Compact height */
+            font-size: 1rem; /* Compact font */
+            font-weight: 700;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .btn-primary-custom:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 10px -2px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-secondary-custom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7c3aed;
+            background: white;
+            border: 2px solid #e9d5ff;
+            border-radius: 0.75rem;
+            height: 2.75rem; /* Compact height */
+            font-size: 1rem; /* Compact font */
+            font-weight: 700;
+            transition: background-color 0.2s, transform 0.2s;
+            cursor: pointer;
+        }
+        .btn-secondary-custom:hover:not(:disabled) {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+        }
+
+        .input-box {
+            width: 100%;
+            height: 2.75rem; /* Compact height */
+            border-radius: 0.75rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            color: #334155;
+            outline: none;
+            font-size: 0.875rem;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.5);
+            font-weight: 500;
+        }
+        .input-box:focus {
+            border-color: #7c3aed;
+        }
+        .input-box::placeholder {
+            color: #94a3b8;
+        }
+
+        .page-section {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 动效 */
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+            50% { transform: scale(1.03); box-shadow: 0 0 15px rgba(34, 197, 94, 0.5); }
+        }
+        @keyframes shake-red {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+
+        .animate-match {
+            animation: pulse-green 0.5s ease-in-out;
+            border-color: #22c55e !important;
+            background-color: rgba(34, 197, 94, 0.15) !important;
+            color: #16a34a !important;
+        }
+        .animate-mismatch {
+            animation: shake-red 0.4s ease-in-out;
+            border-color: #ef4444 !important;
+            background-color: rgba(239, 68, 68, 0.15) !important;
+            color: #dc2626 !important;
+        }
+    </style>
+</head>
+<body class="antialiased text-[#1e293b] selection:bg-[#7c3aed]/20 selection:text-[#7c3aed]">
+
+    <!-- 首页 -->
+    <div id="page-home" class="page-section page-container bg-custom-gradient">
+        <div class="card-box text-center relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-24 h-24 bg-[#f0abfc]/20 rounded-full blur-xl pointer-events-none"></div>
+            <button type="button" id="btn-developer-info" class="btn btn-xs h-6 min-h-0 absolute top-3 right-3 z-20 bg-white/80 border-[#e9d5ff] text-[#7c3aed] hover:bg-white">开发者信息</button>
+            
+            <div class="z-10 flex flex-col gap-4">
+                <div>
+                    <h1 class="text-2xl font-black text-[#7c3aed] mb-1 tracking-tight">🤝 双人默契挑战</h1>
+                    <p class="text-[#64748b] font-medium text-xs">和朋友来一场急头白脸的知识测试/默契测试吧！</p>
+                </div>
+                
+                <div class="bg-[#f8fafc]/80 border border-[#e9d5ff]/50 rounded-2xl p-4 flex flex-col gap-3 shadow-sm relative mt-2">
+                    <div class="absolute -top-2 left-4 bg-[#f0abfc]/20 px-2 py-0.5 text-[10px] font-bold text-[#7c3aed] rounded-full backdrop-blur-md">✨ 开始新局</div>
+                    
+                    <div class="mt-1">
+                        <input type="text" id="theme-input" placeholder="自由输入主题，ai根据主题生成测试" class="input-box text-center font-medium w-full bg-white shadow-sm" />
+                    </div>
+                    
+                    <!-- 类型选择 -->
+                    <div class="bg-white p-1 rounded-xl flex gap-1 border border-[#e9d5ff]/30 shadow-sm">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="test-type" value="knowledge" class="peer sr-only" />
+                            <div class="text-xs font-bold py-2 text-center rounded-lg text-[#64748b] bg-transparent peer-checked:bg-[#7c3aed] peer-checked:text-white transition-all shadow-none peer-checked:shadow-md">🧠 知识型</div>
+                        </label>
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="test-type" value="interest" class="peer sr-only" checked />
+                            <div class="text-xs font-bold py-2 text-center rounded-lg text-[#64748b] bg-transparent peer-checked:bg-[#7c3aed] peer-checked:text-white transition-all shadow-none peer-checked:shadow-md">💖 兴趣型</div>
+                        </label>
+                    </div>
+                    <div class="bg-[#f8fafc]/70 p-1.5 rounded-xl border border-[#e9d5ff]/20">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-[10px] text-[#94a3b8] font-semibold">推荐题库（可选）</p>
+                            <span class="text-[10px] text-[#94a3b8]">也可直接输入主题</span>
+                        </div>
+                        <div id="question-preset-grid" class="grid grid-cols-3 gap-1"></div>
+                    </div>
+                    <div id="knowledge-difficulty-wrap" class="bg-[#f8fafc] p-2 rounded-xl border border-[#e9d5ff]/30 hidden">
+                        <p class="text-[10px] text-[#64748b] font-bold mb-1">知识型难度</p>
+                        <div class="grid grid-cols-3 gap-1">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="knowledge-difficulty" value="basic" class="peer sr-only" checked />
+                                <div class="text-[11px] font-bold py-1.5 text-center rounded-lg text-[#64748b] bg-white peer-checked:bg-[#7c3aed] peer-checked:text-white transition-all">初级</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="knowledge-difficulty" value="advanced" class="peer sr-only" />
+                                <div class="text-[11px] font-bold py-1.5 text-center rounded-lg text-[#64748b] bg-white peer-checked:bg-[#7c3aed] peer-checked:text-white transition-all">进阶</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="knowledge-difficulty" value="hardcore" class="peer sr-only" />
+                                <div class="text-[11px] font-bold py-1.5 text-center rounded-lg text-[#64748b] bg-white peer-checked:bg-[#7c3aed] peer-checked:text-white transition-all">硬核</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-create-room" class="btn-primary-custom w-full mt-1">创建房间</button>
+                </div>
+
+                <button type="button" id="btn-go-join-room" class="btn-secondary-custom w-full">加入房间</button>
+
+                <p class="text-[10px] text-[#64748b]">💡 题目由AI实时生成，每次共约15道题，加入后自动开始挑战，并获取评语</p>
+            </div>
+        </div>
+    </div>
+    <dialog id="developer-info-modal" class="modal">
+        <div class="modal-box max-w-sm bg-white/95 border border-[#e9d5ff]/40">
+            <h3 class="font-black text-[#7c3aed] text-base">开发者信息</h3>
+            <div class="mt-3 text-xs text-[#475569] leading-6 space-y-1">
+                <p>页面设计：gemini3.1pro preview</p>
+                <p>后端开发：opus4.6</p>
+                <p>ai功能：hy3 preview</p>
+                <p>设计者：kangxiteng@163.com</p>
+            </div>
+            <div class="modal-action mt-4">
+                <form method="dialog">
+                    <button class="btn btn-sm bg-[#7c3aed] text-white border-none hover:bg-[#6d28d9]">关闭</button>
+                </form>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button>close</button>
+        </form>
+    </dialog>
+
+    <!-- 创建房间页 -->
+    <div id="page-create-room" class="page-section page-container bg-custom-gradient hidden">
+        <div class="card-box">
+            <h2 class="text-xl font-bold text-center text-[#7c3aed]">创建房间</h2>
+
+            <div class="bg-[#e9d5ff]/10 p-4 text-center flex flex-col gap-2 border border-[#e9d5ff]/30 relative rounded-xl">
+                <p class="text-xs font-medium text-[#64748b]">房间号（5分钟内不重复）</p>
+                <div id="create-room-code" class="text-4xl font-black text-[#7c3aed] tracking-widest my-1">------</div>
+                <p id="create-room-status" class="text-xs text-[#64748b]">等待玩家加入...</p>
+            </div>
+
+            <div class="bg-[#f8fafc] p-3 border border-[#e9d5ff]/30 rounded-xl text-[11px] text-[#475569] leading-relaxed">
+                玩家B输入房间号后将自动开始对局（双端实时同步作答）。
+            </div>
+
+            <button type="button" id="btn-create-back-home" class="text-xs text-[#64748b] hover:text-[#7c3aed] mx-auto bg-transparent border-none">← 返回首页</button>
+        </div>
+    </div>
+
+    <!-- 加入房间页 -->
+    <div id="page-join-room" class="page-section page-container bg-custom-gradient hidden">
+        <div class="card-box">
+            <h2 class="text-xl font-bold text-center text-[#7c3aed]">加入房间</h2>
+
+            <div class="bg-[#f8fafc] p-4 border border-[#e9d5ff]/20 rounded-xl">
+                <div class="flex gap-2">
+                    <input id="join-room-input" type="text" placeholder="输入6位房间号" class="input-box text-center tracking-widest font-bold flex-1" />
+                    <button id="btn-join-room" type="button" class="btn-secondary-custom px-4 text-sm min-w-max">加入</button>
+                </div>
+                <div class="flex flex-col gap-1 mt-2 text-center">
+                    <p id="join-room-status" class="text-[#ca8a04] text-[10px] opacity-80 border border-[#ca8a04]/30 bg-[#fef08a]/20 py-1 rounded">请输入房间号</p>
+                </div>
+            </div>
+
+            <button type="button" id="btn-join-back-home" class="text-xs text-[#64748b] hover:text-[#7c3aed] mx-auto bg-transparent border-none">← 返回首页</button>
+        </div>
+    </div>
+
+    <!-- 答题页 -->
+    <div id="page-game" class="page-section page-container bg-custom-gradient hidden">
+        <div class="w-full max-w-[28rem] mb-2 shrink-0">
+            <!-- 顶部主题展示 -->
+            <div class="text-center mb-2">
+                <span id="display-theme" class="inline-block px-3 py-1 bg-[#f0abfc]/20 text-[#7c3aed] text-[10px] font-bold rounded-full backdrop-blur-sm border border-[#e9d5ff]/30">当前主题：默认主题</span>
+            </div>
+            
+            <div class="flex justify-between items-center px-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[#64748b] font-bold text-xs">进度</span>
+                    <div id="game-progress-badge" class="bg-[#7c3aed]/10 text-[#7c3aed] px-2 py-0.5 rounded-full font-bold text-xs">01/15</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[#64748b] font-bold text-xs">默契分</span>
+                    <div id="game-score-badge" class="bg-[#f0abfc]/20 text-[#7c3aed] px-2 py-0.5 rounded-full font-bold text-xs">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-box w-full shadow-lg shadow-[#7c3aed]/5">
+            <!-- 由 renderGame 填充 -->
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="page-result" class="page-section page-container bg-custom-gradient hidden">
+        <div class="card-box text-center relative overflow-hidden pb-6">
+            <div class="absolute -top-16 -right-16 w-32 h-32 bg-[#f0abfc]/30 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="mt-2">
+                <h2 class="text-xl font-black">最终默契总分</h2>
+            </div>
+            
+            <div class="py-2">
+                <div class="text-5xl leading-none font-black text-[#7c3aed] tracking-tighter flex items-baseline justify-center">
+                    0<span class="text-2xl text-[#7c3aed]/40 font-bold ml-1">/15</span>
+                </div>
+                <div id="result-player-scores" class="hidden mt-2 text-[11px] font-bold text-[#475569]"></div>
+            </div>
+
+            <!-- 默契评级 -->
+            <div class="space-y-2 z-10 flex flex-col items-center">
+                <div id="result-relation-prefix" class="self-start ml-2 text-[12px] font-bold italic text-[#7c3aed]">【你们的关系是】</div>
+                <div id="result-rating-badge" class="bg-gradient-to-r from-[#7c3aed] to-[#e9d5ff] text-white px-6 py-2 rounded-full text-lg font-bold shadow-md shadow-[#7c3aed]/30 w-fit">
+                    …
+                </div>
+            </div>
+
+            <!-- 评价区域 -->
+            <div id="result-report-box" class="bg-white p-3 rounded-xl mt-4 border border-[#e9d5ff]/30 text-left relative shadow-sm z-10 shrink-0">
+                <div id="result-report-title" class="absolute -top-2 left-4 bg-[#f0abfc]/20 px-2 py-0.5 text-[10px] font-bold text-[#7c3aed] rounded-full backdrop-blur-md">✨ 报告</div>
+                <p id="result-comment-text" class="text-xs leading-relaxed text-[#1e293b] font-medium pt-1"></p>
+                <div id="result-review-retry-wrap" class="mt-2 hidden"></div>
+            </div>
+
+            <!-- 题目明细 -->
+            <div class="w-full mt-4 z-10 text-left flex-1 flex flex-col min-h-0">
+                <p class="text-[10px] text-[#94a3b8] font-semibold mb-1 px-1">没有数据留存，请及时截图保存。</p>
+                <div class="flex items-center gap-2 mb-2 px-1 shrink-0">
+                    <span class="text-[10px] font-bold text-[#7c3aed] bg-[#f0abfc]/20 px-2 py-0.5 rounded-full">📝 答题明细</span>
+                    <div class="h-px flex-1 bg-[#e9d5ff]/50"></div>
+                </div>
+                
+                <div class="flex flex-col gap-2 overflow-y-auto pr-1 pb-1 flex-1 relative scroll-smooth" style="max-height: 40vh;">
+                </div>
+            </div>
+
+            <div class="w-full flex mt-3 z-10 shrink-0">
+                <button type="button" id="btn-play-again" class="btn-primary-custom w-full text-sm">
+                    🔄 再来一局
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const ROOM_CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const ROOM_CODE_LEN = 6;
+            const ROOM_CODE_TTL_MS = 5 * 60 * 1000;
+            const QUESTION_COUNT = 15;
+            const INVALID_THEME_PRESET_LABEL = "看不懂他写的啥，随机来一套题目好了。";
+
+            function normalizeOrigin(raw) {
+                const value = String(raw || "").trim();
+                if (!value) return "";
+                return value.replace(/\/+$/, "");
+            }
+
+            function resolveApiOrigin() {
+                try {
+                    const params = new URLSearchParams(window.location.search || "");
+                    const fromQuery = normalizeOrigin(params.get("apiOrigin"));
+                    if (fromQuery) return fromQuery;
+                } catch (ignore) {}
+
+                try {
+                    const fromStorage = normalizeOrigin(window.localStorage.getItem("MQTI_API_ORIGIN"));
+                    if (fromStorage) return fromStorage;
+                } catch (ignore) {}
+
+                if (window.location.protocol === "file:") {
+                    return "http://localhost:8787";
+                }
+                return normalizeOrigin(window.location.origin);
+            }
+
+            const API_ORIGIN = resolveApiOrigin();
+            const HUNYUAN_PROXY_URL = API_ORIGIN + "/api/hunyuan/chat";
+            const API_TIMEOUT_MS = 45000;
+            const ROOM_API_BASE = API_ORIGIN + "/api/rooms";
+
+            const appState = {
+                generatedRooms: new Map(),
+                currentRoomCode: "",
+                playerId: "",
+                playerRole: "",
+                isHost: false,
+                teammateReady: false,
+                testType: "interest",
+                knowledgeDifficulty: "basic",
+                questionPreset: "random",
+                currentTheme: "默认主题",
+                invalidThemeFallback: false,
+                questionBank: [],
+                aiReview: null,
+                questionSource: "pending",
+                questionLoadError: "",
+                reviewLoadError: "",
+                ai: {
+                    loadingQuestions: false,
+                    loadingReview: false
+                },
+                game: {
+                    started: false,
+                    currentIndex: 0,
+                    score: 0,
+                    records: [],
+                    locked: false,
+                    autoNextTimer: null
+                }
+            };
+
+            function qs(selector, scope) {
+                return (scope || document).querySelector(selector);
+            }
+
+            function qsa(selector, scope) {
+                return Array.from((scope || document).querySelectorAll(selector));
+            }
+
+            function safeText(node, text) {
+                if (node) node.textContent = text;
+            }
+
+            function withTimeout(timeoutMs) {
+                const controller = new AbortController();
+                const timer = setTimeout(function () {
+                    controller.abort("REQUEST_TIMEOUT");
+                }, timeoutMs);
+                return { controller: controller, timer: timer };
+            }
+
+            function extractJsonString(raw) {
+                const text = String(raw || "").trim();
+                if (!text) return "";
+                if (text[0] === "{" || text[0] === "[") return text;
+                const fenced = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+                if (fenced && fenced[1]) return fenced[1].trim();
+                const firstObj = text.indexOf("{");
+                const firstArr = text.indexOf("[");
+                const start = (firstObj === -1) ? firstArr : ((firstArr === -1) ? firstObj : Math.min(firstObj, firstArr));
+                if (start === -1) return "";
+                return text.slice(start).trim();
+            }
+
+            function extractJsonArrayText(raw) {
+                const text = String(raw || "").trim();
+                if (!text) return "";
+                if (text[0] === "[") return text;
+                const fenced = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+                const source = fenced && fenced[1] ? fenced[1].trim() : text;
+                const start = source.indexOf("[");
+                if (start === -1) return "";
+                let depth = 0;
+                let inString = false;
+                let escapeNext = false;
+                for (let i = start; i < source.length; i += 1) {
+                    const ch = source[i];
+                    if (escapeNext) {
+                        escapeNext = false;
+                        continue;
+                    }
+                    if (ch === "\\") {
+                        escapeNext = true;
+                        continue;
+                    }
+                    if (ch === "\"") {
+                        inString = !inString;
+                        continue;
+                    }
+                    if (inString) continue;
+                    if (ch === "[") depth += 1;
+                    if (ch === "]") {
+                        depth -= 1;
+                        if (depth === 0) {
+                            return source.slice(start, i + 1).trim();
+                        }
+                    }
+                }
+                return "";
+            }
+
+            function messageFromErrorPayload(text) {
+                const trimmed = String(text || "").trim();
+                if (!trimmed) return "";
+                try {
+                    const o = JSON.parse(trimmed);
+                    if (o && typeof o.error === "string" && o.error.trim()) return o.error.trim();
+                    if (o && o.error && typeof o.error === "object" && o.error.message) return String(o.error.message);
+                    if (o && typeof o.message === "string" && o.message.trim()) return o.message.trim();
+                    if (o && o.msg) return String(o.msg);
+                } catch (ignore) {}
+                return trimmed.length > 800 ? trimmed.slice(0, 800) + "…" : trimmed;
+            }
+
+            function isLivePreviewNotFoundPage(text) {
+                const t = String(text || "").toLowerCase();
+                return t.includes("<title>file not found</title>") && t.includes("___vscode_livepreview_injected_script");
+            }
+
+            async function hunyuanChatCompletion(systemPrompt, userPrompt) {
+                const timeoutCtl = withTimeout(API_TIMEOUT_MS);
+                try {
+                    async function requestOnce(url) {
+                        return fetch(url, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                systemPrompt: systemPrompt,
+                                userPrompt: userPrompt
+                            }),
+                            signal: timeoutCtl.controller.signal
+                        });
+                    }
+                    const res = await requestOnce(HUNYUAN_PROXY_URL);
+                    const finalBodyText = await res.text();
+                    let data;
+                    try {
+                        data = JSON.parse(finalBodyText || "{}");
+                    } catch (parseErr) {
+                        if (!res.ok) {
+                            throw new Error(messageFromErrorPayload(finalBodyText) || ("HTTP_" + res.status + "（无说明）"));
+                        }
+                        throw new Error("响应不是合法 JSON");
+                    }
+                    if (data && data.ok === false) {
+                        throw new Error(String(data.error || "混元请求失败"));
+                    }
+                    if (!res.ok) {
+                        const detail =
+                            (data && data.error) ||
+                            messageFromErrorPayload(finalBodyText) ||
+                            "HTTP_" + res.status + "（无说明）";
+                        throw new Error(String(detail));
+                    }
+                    const content = data && data.content ? data.content : "";
+                    if (!content) throw new Error("EMPTY_RESPONSE");
+                    return content;
+                } catch (err) {
+                    if (
+                        err &&
+                        (err.name === "AbortError" ||
+                            String(err.message || "").toLowerCase().includes("aborted"))
+                    ) {
+                        throw new Error("请求超时：混元响应较慢，请重试");
+                    }
+                    throw err;
+                } finally {
+                    clearTimeout(timeoutCtl.timer);
+                }
+            }
+
+            function normalizeQuestionItem(item) {
+                if (!item || typeof item !== "object") return null;
+                const question = String(item.question || "").trim();
+                const rawType = String(item.type || "").toLowerCase().trim();
+                const type = (rawType === "boolean") ? "boolean" : (rawType === "abcd" ? "abcd" : "");
+                const options = Array.isArray(item.options) ? item.options.map(function (v) { return String(v || "").trim(); }).filter(Boolean) : [];
+                const correctAnswer = String(item.correctAnswer || "").trim();
+                if (!question || !type) return null;
+                if (type === "boolean" && options.length !== 2) return null;
+                if (type === "abcd" && options.length !== 4) return null;
+                if (appState.testType === "knowledge") {
+                    if (!correctAnswer || options.indexOf(correctAnswer) === -1) return null;
+                }
+                return {
+                    question: question,
+                    type: type,
+                    options: options,
+                    correctAnswer: appState.testType === "knowledge" ? correctAnswer : ""
+                };
+            }
+
+            function difficultyLabel(level) {
+                if (level === "advanced") return "进阶";
+                if (level === "hardcore") return "硬核";
+                return "初级";
+            }
+
+            function currentModeLabel() {
+                return appState.testType === "knowledge"
+                    ? ("知识型（" + difficultyLabel(appState.knowledgeDifficulty) + "）")
+                    : "兴趣型";
+            }
+
+            function getPresetOptionsByType(type) {
+                if (type === "knowledge") {
+                    return [
+                        { value: "random", label: "纯随机" },
+                        { value: "geography", label: "地理" },
+                        { value: "city", label: "城市" },
+                        { value: "history", label: "历史" },
+                        { value: "pets", label: "宠物" },
+                        { value: "parenting", label: "育儿" },
+                        { value: "fitness", label: "健身" },
+                        { value: "skincare", label: "护肤" },
+                        { value: "finance", label: "金融" },
+                        { value: "ai", label: "人工智能" },
+                        { value: "college", label: "大学" },
+                        { value: "anime", label: "二次元" }
+                    ];
+                }
+                return [
+                    { value: "random", label: "纯随机" },
+                    { value: "love", label: "爱情观" },
+                    { value: "life", label: "生活细节" },
+                    { value: "food", label: "美食" },
+                    { value: "travel", label: "旅游" },
+                    { value: "city", label: "城市" },
+                    { value: "work_attitude", label: "工作态度" },
+                    { value: "campus", label: "校园" },
+                    { value: "career", label: "职业规划" }
+                ];
+            }
+
+            function getPresetLabel(type, presetValue) {
+                const options = getPresetOptionsByType(type);
+                const found = options.find(function (item) { return item.value === presetValue; });
+                return found ? found.label : "纯随机";
+            }
+
+            async function isInvalidThemeInput(rawTheme) {
+                const theme = String(rawTheme || "").trim();
+                if (!theme) return false;
+                const systemPrompt = [
+                    "你是主题输入有效性判定器。",
+                    "任务：判断用户输入是否是有实际语义的测试主题。",
+                    "无效输入包括：纯数字、乱码、乱打字、纯符号、无语义占位词。",
+                    "只返回严格JSON对象，不要任何额外文字。"
+                ].join("");
+                const userPrompt = [
+                    "请判断以下主题是否无效：",
+                    "主题：" + theme,
+                    "返回格式：{\"invalid\":true|false,\"reason\":\"不超过20字\"}"
+                ].join("\n");
+                try {
+                    const content = await hunyuanChatCompletion(systemPrompt, userPrompt);
+                    const parsed = JSON.parse(extractJsonString(content));
+                    return !!(parsed && parsed.invalid === true);
+                } catch (err) {
+                    // AI判定失败时，不强制回退，避免误杀正常主题
+                    return false;
+                }
+            }
+
+            async function applyThemeFallback(themeValue) {
+                const theme = String(themeValue || "").trim();
+                appState.currentTheme = theme || "默认主题";
+                appState.invalidThemeFallback = await isInvalidThemeInput(theme);
+                if (appState.invalidThemeFallback) {
+                    appState.currentTheme = "默认主题";
+                    appState.questionPreset = "random";
+                }
+            }
+
+            function getDisplayPresetLabel() {
+                if (appState.invalidThemeFallback) return INVALID_THEME_PRESET_LABEL;
+                return getPresetLabel(appState.testType, appState.questionPreset || "random");
+            }
+
+            async function generateTopicQuestions() {
+                const theme = appState.currentTheme || "日常互怼";
+                let systemPrompt = "";
+                let userPrompt = "";
+                if (appState.testType === "knowledge") {
+                    const difficulty = appState.knowledgeDifficulty || "basic";
+                    const presetLabel = appState.invalidThemeFallback
+                        ? INVALID_THEME_PRESET_LABEL
+                        : getPresetLabel("knowledge", appState.questionPreset || "random");
+                    const difficultyRule = difficulty === "advanced"
+                        ? "难度要求：进阶。题目有一点难度，需要具备该领域的一些知识，题目有趣。"
+                        : (difficulty === "hardcore"
+                            ? "难度要求：硬核。题目需要判断力或推理但不要过于刁钻和小众，需要是该领域的爱好者，同时题目有趣。"
+                            : "难度要求：初级。题目轻松有趣但不幼稚，不是烂大街的送分题。");
+                    systemPrompt = [
+                        "你是“双人知识挑战出题器”。",
+                        "你擅长输出具体、有梗、幽默有趣、可区分认知层次与偏好的知识题，而非大众常识题。",
+                        "你必须只输出严格JSON数组，不得输出任何额外文字。"
+                    ].join("");
+                    userPrompt = [
+                        "根据主题生成15道知识问答题。",
+                        "模式：知识型",
+                        "主题：" + theme,
+                        "预设题库：" + presetLabel,
+                        "题型结构：boolean恰好7道，abcd恰好8道。",
+                        difficultyRule,
+                        "知识方向：贴合主题的相关知识，符合难度要求，幽默有趣味，可以包含有趣的冷知识或常见误区",
+                        "禁止：人人都知道的常识题、导向过强的说教题。",
+                        "每题必须是具体情境或具体对象，不要空泛提问。",
+                        "选项要具体且都合理可选，选项中包含正确答案，不要“都可以/看情况/其他”。",
+                        "必须仅返回JSON数组，结构严格如下：",
+                        '[{"question":"题目内容","type":"boolean / abcd","options":["选项1","选项2"],"correctAnswer":"必须等于options中的某一个"}]',
+                        "type=boolean时options必须2个；type=abcd时options必须4个；总数固定15。",
+                        "每题必须提供correctAnswer字段，且值必须与options中的某个选项完全一致。",
+                        "题目之间句式不能重复，不能雷同，不得用同模板换词刷题。",
+                        presetLabel === "纯随机" ? "纯随机模式：自由随机生成，不限制具体学科方向。" : ("请尽量聚焦在“" + presetLabel + "”题库领域出题，允许少量跨界题。")
+                    ].join("\n");
+                } else {
+                    const presetLabel = appState.invalidThemeFallback
+                        ? INVALID_THEME_PRESET_LABEL
+                        : getPresetLabel("interest", appState.questionPreset || "random");
+                    systemPrompt = [
+                        "你是“高梗高区分度”的双人默契挑战出题器。",
+                        "你擅长用具体生活场景、轻松搞笑梗、价值观冲突、生活习惯差异、偏好差异、习惯性思维差异来设计题目并引人思考。",
+                        "你必须只输出严格JSON数组，不得输出任何额外文字。"
+                    ].join("");
+                    userPrompt = [
+                        "根据主题生成15道偏好默契挑战题。",
+                        "模式：兴趣型",
+                        "主题：" + theme,
+                        "预设题库：" + presetLabel,
+                        "题型结构：boolean恰好7道，abcd恰好8道。",
+                        "要和主题高度相关，题目包含用户对主题的偏好程度；如城市主题，题目可以是以下城市最想隐居的是哪个，最喜欢上海的什么特点",
+                        "尽量少抽象的简单问题，符合常见的习惯、观念、偏好、冲突发生的情景。",
+                        "题目要测出偏好相似度和默契差异，不要正确答案导向。",
+                        "选项尽量具体，情景题可以包含具体人名/职业/行为/物品/处境。",
+                        "风格：有梗、接地气、幽默风趣、夸张吐槽但不低俗尴尬、偶尔可以无厘头。",
+                        "题目单次仅针对一个人作答，两人轮流作答，不要问‘你们两个怎么选’这种问题。",
+                        "必须仅返回JSON数组，结构严格如下：",
+                        '[{"question":"题目内容","type":"boolean / abcd","options":["选项1","选项2"]}]',
+                        "type=boolean时options必须2个；type=abcd时options必须4个；总数固定15。",
+                        "禁止重复句式和同义改写，不能同模板或雷同。",
+                        presetLabel === "纯随机" ? "纯随机模式：自由随机生成，不限制情境方向。" : ("可以在“" + presetLabel + "”题库领域出题，也可以跨界题，核心是要好玩有趣。")
+                    ].join("\n");
+                }
+                const fallbackUserPrompt = [
+                    "请仅返回15道题的JSON数组。",
+                    appState.testType === "knowledge"
+                        ? "数组元素结构必须是：{\"question\":\"...\",\"type\":\"boolean|abcd\",\"options\":[...],\"correctAnswer\":\"...\"}，且correctAnswer必须在options中"
+                        : "数组元素结构必须是：{\"question\":\"...\",\"type\":\"boolean|abcd\",\"options\":[...]}",
+                    "boolean=7道且每题2个选项；abcd=8道且每题4个选项。",
+                    "不要解释，不要Markdown，不要多余字段，不要额外文本。"
+                ].join("\n");
+                for (let attempt = 0; attempt < 3; attempt += 1) {
+                    try {
+                        const content = await hunyuanChatCompletion(
+                            systemPrompt,
+                            attempt < 2 ? userPrompt : fallbackUserPrompt
+                        );
+                        const jsonText = extractJsonArrayText(content) || extractJsonString(content);
+                        const parsed = JSON.parse(jsonText);
+                        if (!Array.isArray(parsed) || parsed.length !== QUESTION_COUNT) {
+                            throw new Error("INVALID_QUESTION_COUNT");
+                        }
+                        const normalized = parsed.map(normalizeQuestionItem).filter(Boolean);
+                        if (normalized.length !== QUESTION_COUNT) {
+                            throw new Error("INVALID_QUESTION_FORMAT");
+                        }
+                        return normalized;
+                    } catch (err) {
+                        if (attempt === 2) throw err;
+                    }
+                }
+                throw new Error("INVALID_QUESTION_FORMAT");
+            }
+
+            function getOptionStyle(text) {
+                const t = String(text || "");
+                const style = {
+                    social: 0,
+                    stable: 0,
+                    adventurous: 0,
+                    abstract: 0
+                };
+                if (/朋友|聚会|社交|队友|偶像|明星|直播|热闹/.test(t)) style.social += 1;
+                if (/稳定|保守|存钱|居家|规律|长期|安全/.test(t)) style.stable += 1;
+                if (/冒险|挑战|刺激|赌|冲|跳伞|极限|出走/.test(t)) style.adventurous += 1;
+                if (/哲学|意义|灵魂|玄学|抽象|意识/.test(t)) style.abstract += 1;
+                return style;
+            }
+
+            function summarizeAnswerFeatures() {
+                const records = appState.game.records || [];
+                const total = records.length || 1;
+                let matchedCount = 0;
+                const mine = { social: 0, stable: 0, adventurous: 0, abstract: 0 };
+                const mate = { social: 0, stable: 0, adventurous: 0, abstract: 0 };
+                records.forEach(function (r) {
+                    if (r.matched) matchedCount += 1;
+                    const mineStyle = getOptionStyle(r.myAnswer);
+                    const mateStyle = getOptionStyle(r.teammateAnswer);
+                    Object.keys(mine).forEach(function (k) {
+                        mine[k] += mineStyle[k] || 0;
+                        mate[k] += mateStyle[k] || 0;
+                    });
+                });
+                function gap(key) {
+                    return Number(((mine[key] - mate[key]) / total).toFixed(2));
+                }
+                const mismatchCount = total - matchedCount;
+                return {
+                    mode: appState.testType,
+                    knowledge_difficulty: appState.testType === "knowledge" ? appState.knowledgeDifficulty : "none",
+                    question_preset: appState.questionPreset || "random",
+                    agreement_rate: Number((matchedCount / total).toFixed(3)),
+                    mismatch_count: mismatchCount,
+                    social_energy_gap: gap("social"),
+                    stability_preference_gap: gap("stable"),
+                    risk_preference_gap: gap("adventurous"),
+                    abstract_tolerance_gap: gap("abstract")
+                };
+            }
+
+            function normalizeReview(payload) {
+                if (!payload || typeof payload !== "object") return null;
+                const commentRaw = String(payload.comment || "").trim();
+                const traits = Array.isArray(payload.traits)
+                    ? payload.traits.map(function (v) { return String(v || "").trim(); }).filter(Boolean).slice(0, 6)
+                    : [];
+                if (!commentRaw) return null;
+                let comment = commentRaw.replace(/\s+/g, " ").trim();
+                if (comment.length < 80) return null;
+                if (comment.length > 260) comment = comment.slice(0, 260);
+                return { comment: comment, traits: traits };
+            }
+
+            function getScoreMappedLabel(score) {
+                const labelMap = {
+                    15: "【隐藏版】双胞胎",
+                    14: "夯爆了",
+                    13: "正在为您导航到民政局",
+                    12: "天造地设，耳鬓厮磨",
+                    11: "如胶似漆，惺惺相惜",
+                    10: "高山流水觅知音",
+                    9: "元亨利贞",
+                    8: "最熟悉的陌生人",
+                    7: "【隐藏版】没头脑与不高兴",
+                    6: "赌神与擦皮鞋",
+                    5: "【隐藏版】下界的抚琴仙子与牛",
+                    4: "驴唇与马嘴",
+                    3: "风与马与牛",
+                    2: "阳关道与独木桥",
+                    1: "鸡在讲，鸭在听",
+                    0: "【隐藏版】前门楼子与胯骨轴子"
+                };
+                const normalized = Number.isFinite(score) ? Math.max(0, Math.min(15, Math.round(score))) : 0;
+                return labelMap[normalized] || "关系待校准";
+            }
+
+            function buildReviewRecords() {
+                return (appState.game.records || []).map(function (record, idx) {
+                    return {
+                        index: idx + 1,
+                        question: String(record.question || ""),
+                        options: Array.isArray(record.options) ? record.options.slice() : [],
+                        me: String(record.myAnswer || ""),
+                        teammate: String(record.teammateAnswer || ""),
+                        matched: !!record.matched,
+                        correctAnswer: String(record.correctAnswer || "")
+                    };
+                });
+            }
+
+            function getKnowledgeScores() {
+                const records = appState.game.records || [];
+                let myScore = 0;
+                let teammateScore = 0;
+                records.forEach(function (record) {
+                    const correct = String(record.correctAnswer || "");
+                    if (!correct) return;
+                    if (String(record.myAnswer || "") === correct) myScore += 1;
+                    if (String(record.teammateAnswer || "") === correct) teammateScore += 1;
+                });
+                return { myScore: myScore, teammateScore: teammateScore, total: records.length };
+            }
+
+            async function generateMomoReview() {
+                const total = QUESTION_COUNT;
+                const score = appState.game.score;
+                const ratio = ((score / total) * 100).toFixed(1) + "%";
+                const features = summarizeAnswerFeatures();
+                const fullRecords = buildReviewRecords();
+                const isKnowledgeMode = appState.testType === "knowledge";
+                const systemPrompt = [
+                    isKnowledgeMode ? "你是“双人知识复盘师”。" : "你是“前世故事编造大师”。",
+                    isKnowledgeMode
+                        ? "你会基于给定数据对两个人的知识储备和答题表现做犀利有趣的总结。"
+                        : "你会基于给定数据编造离谱、有趣、无厘头、夸张、意料之外的二人前世故事。",
+                    "必须只输出严格JSON对象，不得有任何额外文字。"
+                ].join("");
+                const userPrompt = [
+                    "按以下参数生成关系画像：",
+                    "模式：" + currentModeLabel(),
+                    "题库：" + getDisplayPresetLabel(),
+                    "主题：" + (appState.currentTheme || "默认主题"),
+                    "总得分：" + score,
+                    "总题数：" + total,
+                    "契合率：" + ratio,
+                    "作答特征摘要：" + JSON.stringify(features),
+                    "完整答题记录（逐题参考）：",
+                    JSON.stringify(fullRecords),
+                    "只返回JSON：{\"comment\":\"120-240字文本\",\"traits\":[\"4-6个人格倾向短标签\"]}",
+                    "基于全部题目与双方每题选项来判断。",
+                    "严禁编造具体题目、具体对话或具体事件，不要复述答题明细。",
+                    isKnowledgeMode
+                        ? "知识型要求：重点评价二人的知识储备、答题稳定性、盲区与优势，风格犀利有趣，允许吐槽但不过度攻击。"
+                        : "兴趣型要求：输出“你们的前世故事”，必须离谱、有趣、无厘头、夸张、意料之外，并且与默契程度高低呼应，自由发挥。"
+                ].join("\n");
+                for (let attempt = 0; attempt < 2; attempt += 1) {
+                    const content = await hunyuanChatCompletion(systemPrompt, userPrompt);
+                    const jsonText = extractJsonString(content);
+                    const parsed = JSON.parse(jsonText);
+                    const normalized = normalizeReview(parsed);
+                    if (normalized) return normalized;
+                }
+                throw new Error("INVALID_REVIEW_FORMAT");
+            }
+
+            function cleanupExpiredRoomCodes() {
+                const now = Date.now();
+                appState.generatedRooms.forEach(function (time, code) {
+                    if (now - time > ROOM_CODE_TTL_MS) appState.generatedRooms.delete(code);
+                });
+            }
+
+            function createRoomCode() {
+                cleanupExpiredRoomCodes();
+                let code = "";
+                do {
+                    let chars = [];
+                    for (let i = 0; i < ROOM_CODE_LEN; i += 1) {
+                        const idx = Math.floor(Math.random() * ROOM_CODE_CHARS.length);
+                        chars.push(ROOM_CODE_CHARS[idx]);
+                    }
+                    code = chars.join("");
+                } while (appState.generatedRooms.has(code));
+                appState.generatedRooms.set(code, Date.now());
+                return code;
+            }
+
+            function normalizeRoomCode(value) {
+                return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, ROOM_CODE_LEN);
+            }
+
+            async function roomApi(path, options) {
+                const res = await fetch(ROOM_API_BASE + path, Object.assign({
+                    method: "GET",
+                    headers: { "Content-Type": "application/json" }
+                }, options || {}));
+                const text = await res.text();
+                let data = {};
+                try {
+                    data = JSON.parse(text || "{}");
+                } catch (ignore) {}
+                if (!res.ok || data.ok === false) {
+                    const detail = (data && (data.error || data.message)) || ("HTTP_" + res.status);
+                    throw new Error(String(detail));
+                }
+                return data;
+            }
+
+            async function waitForRoomJoin(roomCode, timeoutMs) {
+                const start = Date.now();
+                while (Date.now() - start < timeoutMs) {
+                    const data = await roomApi("/" + roomCode);
+                    if (data.room && data.room.joined) return true;
+                    await new Promise(function (resolve) { setTimeout(resolve, 700); });
+                }
+                return false;
+            }
+
+            async function waitForRoomQuestions(roomCode, timeoutMs) {
+                const start = Date.now();
+                while (Date.now() - start < timeoutMs) {
+                    const data = await roomApi("/" + roomCode + "/questions");
+                    if (data.hasQuestions && Array.isArray(data.questionBank) && data.questionBank.length === QUESTION_COUNT) {
+                        return data.questionBank;
+                    }
+                    await new Promise(function (resolve) { setTimeout(resolve, 700); });
+                }
+                throw new Error("等待房主生成题目超时，请重试");
+            }
+
+            async function waitForRoundResult(roomCode, questionIndex, timeoutMs) {
+                const start = Date.now();
+                while (Date.now() - start < timeoutMs) {
+                    const data = await roomApi("/" + roomCode);
+                    const record = data.room && data.room.records ? data.room.records[questionIndex] : null;
+                    if (record) return record;
+                    await new Promise(function (resolve) { setTimeout(resolve, 450); });
+                }
+                throw new Error("等待队友作答超时，请重试");
+            }
+
+            function renderCreateRoom() {
+                safeText(qs("#create-room-code"), appState.currentRoomCode || "------");
+                safeText(qs("#create-room-status"), appState.teammateReady ? "玩家已加入，正在进入对局..." : "等待玩家加入...");
+            }
+
+            function renderJoinRoomStatus(message, success) {
+                const status = qs("#join-room-status");
+                if (!status) return;
+                status.textContent = message;
+                if (success) {
+                    status.className = "text-[#16a34a] text-[10px] opacity-90 border border-[#16a34a]/30 bg-[#dcfce7]/30 py-1 rounded";
+                } else {
+                    status.className = "text-[#ca8a04] text-[10px] opacity-80 border border-[#ca8a04]/30 bg-[#fef08a]/20 py-1 rounded";
+                }
+            }
+
+            function resetGameState() {
+                if (appState.game.autoNextTimer) {
+                    clearTimeout(appState.game.autoNextTimer);
+                }
+                appState.game = {
+                    started: false,
+                    currentIndex: 0,
+                    score: 0,
+                    records: [],
+                    locked: false,
+                    autoNextTimer: null
+                };
+                appState.aiReview = null;
+                appState.reviewLoadError = "";
+            }
+
+            function getQuestion(index) {
+                return appState.questionBank[index];
+            }
+
+            function renderGame() {
+                const page = qs("#page-game");
+                if (!page) return;
+                const gameBox = qs(".card-box", page);
+                if (!gameBox) return;
+                safeText(qs("#display-theme"), "当前主题：" + (appState.currentTheme || "默认主题") + "｜" + currentModeLabel());
+
+                if (!appState.game.started) {
+                    appState.game.started = true;
+                    appState.game.currentIndex = 0;
+                    appState.game.score = 0;
+                    appState.game.records = [];
+                }
+
+                if (appState.ai.loadingQuestions) {
+                    gameBox.innerHTML = '<div class="bg-[#f8fafc] p-4 border border-[#e9d5ff]/20 rounded-xl text-center text-xs text-[#64748b] font-bold"><span class="loading loading-dots loading-sm"></span> AI虽慢，但这几秒，很适合做，提肛运动</div>';
+                    return;
+                }
+
+                if (appState.questionLoadError) {
+                    gameBox.innerHTML = "";
+                    const wrap = document.createElement("div");
+                    wrap.className = "bg-[#fef2f2] p-4 border border-[#fecaca] rounded-xl text-center flex flex-col gap-3";
+                    const p = document.createElement("p");
+                    p.className = "text-xs text-[#991b1b] font-medium";
+                    p.textContent = appState.questionLoadError;
+                    wrap.appendChild(p);
+                    const retry = document.createElement("button");
+                    retry.type = "button";
+                    retry.className = "btn-primary-custom w-full text-sm";
+                    retry.textContent = "重试";
+                    retry.addEventListener("click", function () {
+                        loadQuestionsIfNeeded();
+                    });
+                    wrap.appendChild(retry);
+                    gameBox.appendChild(wrap);
+                    return;
+                }
+
+                const index = appState.game.currentIndex;
+                const question = getQuestion(index);
+                if (!question) {
+                    if (appState.questionBank.length === 0) {
+                        gameBox.innerHTML = '<div class="bg-[#f8fafc] p-4 border border-[#e9d5ff]/20 rounded-xl text-center text-xs text-[#64748b] font-bold">题目准备中…</div>';
+                        return;
+                    }
+                    showPage("page-result");
+                    return;
+                }
+
+                const progressBadge = qs("#game-progress-badge", page);
+                const scoreBadgeTop = qs("#game-score-badge", page);
+                if (progressBadge) progressBadge.textContent = String(index + 1).padStart(2, "0") + "/" + QUESTION_COUNT;
+                if (scoreBadgeTop) scoreBadgeTop.textContent = String(appState.game.score);
+
+                gameBox.innerHTML = "";
+                const questionWrap = document.createElement("div");
+                questionWrap.className = "bg-gradient-to-br from-[#e9d5ff]/10 to-transparent p-4 text-center min-h-[90px] flex items-center justify-center relative border border-[#e9d5ff]/20 rounded-xl";
+                questionWrap.innerHTML = '<h3 class="text-sm sm:text-base font-bold leading-snug text-[#1e293b]"></h3>';
+                safeText(qs("h3", questionWrap), question.question);
+
+                const optionsWrap = document.createElement("div");
+                optionsWrap.className = "grid grid-cols-1 gap-2";
+
+                question.options.forEach(function (optionText) {
+                    const btn = document.createElement("button");
+                    btn.className = "bg-[#f8fafc] border border-[#e9d5ff]/40 text-[#1e293b] text-xs font-medium h-11 rounded-xl flex justify-start px-3 items-center transition-all";
+                    btn.textContent = optionText;
+                    btn.addEventListener("click", function () {
+                        handleAnswer(optionText);
+                    });
+                    optionsWrap.appendChild(btn);
+                });
+
+                const hint = document.createElement("div");
+                hint.className = "divider my-0 text-[10px] text-gray-300";
+                hint.textContent = "双方作答后将自动跳转下一题";
+
+                gameBox.appendChild(questionWrap);
+                gameBox.appendChild(optionsWrap);
+                gameBox.appendChild(hint);
+            }
+
+            async function handleAnswer(myAnswer) {
+                if (appState.game.locked) return;
+                appState.game.locked = true;
+                const question = getQuestion(appState.game.currentIndex);
+                if (!question) return;
+                const gameBox = qs("#page-game .card-box");
+                const options = qsa("button", gameBox);
+                options.forEach(function (btn) {
+                    const text = (btn.textContent || "").trim();
+                    const isMine = text === myAnswer;
+                    btn.className = "bg-[#f8fafc] border border-[#e9d5ff]/40 text-[#1e293b] text-xs font-medium h-11 rounded-xl flex justify-between px-3 items-center transition-all";
+                    if (!isMine) {
+                        btn.classList.add("opacity-60");
+                        return;
+                    }
+                    btn.classList.add("border-[#7c3aed]", "bg-[#f3e8ff]");
+                    btn.innerHTML = "";
+                    const left = document.createElement("span");
+                    left.textContent = text;
+                    const right = document.createElement("div");
+                    right.className = "flex gap-1";
+                    const meTag = document.createElement("span");
+                    meTag.className = "bg-[#7c3aed] text-white px-1.5 py-0.5 rounded text-[8px]";
+                    meTag.textContent = "我";
+                    const waitingTag = document.createElement("span");
+                    waitingTag.className = "bg-[#94a3b8] text-white px-1.5 py-0.5 rounded text-[8px]";
+                    waitingTag.textContent = "等待队友";
+                    right.appendChild(meTag);
+                    right.appendChild(waitingTag);
+                    btn.appendChild(left);
+                    btn.appendChild(right);
+                });
+                try {
+                    await roomApi("/" + appState.currentRoomCode + "/answers", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            playerId: appState.playerId,
+                            questionIndex: appState.game.currentIndex,
+                            answer: myAnswer
+                        })
+                    });
+                    const record = await waitForRoundResult(appState.currentRoomCode, appState.game.currentIndex, 90000);
+                    const myIsA = appState.playerRole === "A";
+                    const teammateAnswer = myIsA ? record.answerB : record.answerA;
+                    const matched = Boolean(record.matched);
+                    if (matched) appState.game.score += 1;
+
+                    options.forEach(function (btn) {
+                        const textNode = qs("span", btn);
+                        const text = textNode ? textNode.textContent || "" : (btn.textContent || "");
+                        const isMine = text === myAnswer;
+                        const isMate = text === teammateAnswer;
+                        const picked = isMine || isMate;
+                        btn.className = "bg-[#f8fafc] border border-[#e9d5ff]/40 text-[#1e293b] text-xs font-medium h-11 rounded-xl flex justify-between px-3 items-center transition-all";
+                        if (!picked) {
+                            btn.classList.add("opacity-60");
+                            return;
+                        }
+                        btn.classList.add(matched ? "animate-match" : "animate-mismatch");
+                        btn.innerHTML = "";
+                        const left = document.createElement("span");
+                        left.textContent = text;
+                        const right = document.createElement("div");
+                        right.className = "flex gap-1";
+                        if (isMine) {
+                            const meTag = document.createElement("span");
+                            meTag.className = "bg-[#7c3aed] text-white px-1.5 py-0.5 rounded text-[8px]";
+                            meTag.textContent = "我";
+                            right.appendChild(meTag);
+                        }
+                        if (isMate) {
+                            const mateTag = document.createElement("span");
+                            mateTag.className = (matched ? "bg-[#22c55e]" : "bg-[#ef4444]") + " text-white px-1.5 py-0.5 rounded text-[8px]";
+                            mateTag.textContent = "队友";
+                            right.appendChild(mateTag);
+                        }
+                        btn.appendChild(left);
+                        btn.appendChild(right);
+                    });
+
+                    appState.game.records.push({
+                        question: question.question,
+                        options: question.options.slice(),
+                        myAnswer: myAnswer,
+                        teammateAnswer: teammateAnswer,
+                        matched: matched,
+                        correctAnswer: String(record && record.correctAnswer || question.correctAnswer || "")
+                    });
+
+                    const scoreBadge = qs("#game-score-badge", qs("#page-game"));
+                    if (scoreBadge) scoreBadge.textContent = String(appState.game.score);
+
+                    appState.game.autoNextTimer = setTimeout(function () {
+                        appState.game.currentIndex += 1;
+                        appState.game.locked = false;
+                        if (appState.game.currentIndex >= QUESTION_COUNT) {
+                            showPage("page-result");
+                            return;
+                        }
+                        renderGame();
+                    }, 900);
+                } catch (err) {
+                    appState.game.locked = false;
+                    alert((err && err.message) ? String(err.message) : "提交答案失败，请重试");
+                }
+            }
+
+            async function loadQuestionsIfNeeded() {
+                if (appState.questionSource === "ai" && appState.questionBank.length === QUESTION_COUNT) return;
+                if (appState.ai.loadingQuestions) return;
+                appState.questionLoadError = "";
+                appState.ai.loadingQuestions = true;
+                renderGame();
+                try {
+                    if (appState.isHost) {
+                        const aiQuestions = await generateTopicQuestions();
+                        await roomApi("/" + appState.currentRoomCode + "/questions", {
+                            method: "POST",
+                            body: JSON.stringify({
+                                playerId: appState.playerId,
+                                questionBank: aiQuestions
+                            })
+                        });
+                        appState.questionBank = aiQuestions;
+                        appState.questionSource = "ai";
+                    } else {
+                        const questions = await waitForRoomQuestions(appState.currentRoomCode, 60000);
+                        appState.questionBank = questions;
+                        appState.questionSource = "room";
+                    }
+                } catch (err) {
+                    appState.questionBank = [];
+                    appState.questionSource = "error";
+                    appState.questionLoadError = (err && err.message) ? String(err.message) : "题目生成失败，请检查混元代理与网络后重试";
+                    console.error("generateTopicQuestions:", err);
+                } finally {
+                    appState.ai.loadingQuestions = false;
+                    renderGame();
+                }
+            }
+
+            async function loadReviewIfNeeded() {
+                if (appState.ai.loadingReview) return;
+                if (appState.aiReview) return;
+                appState.reviewLoadError = "";
+                appState.ai.loadingReview = true;
+                renderResult();
+                try {
+                    const roomReview = await roomApi("/" + appState.currentRoomCode + "/review");
+                    if (roomReview && roomReview.review) {
+                        appState.aiReview = roomReview.review;
+                    } else {
+                        const generated = await generateMomoReview();
+                        const saved = await roomApi("/" + appState.currentRoomCode + "/review", {
+                            method: "POST",
+                            body: JSON.stringify({ review: generated })
+                        });
+                        appState.aiReview = (saved && saved.review) ? saved.review : generated;
+                    }
+                } catch (err) {
+                    appState.aiReview = null;
+                    appState.reviewLoadError = (err && err.message) ? String(err.message) : "复盘生成失败，请重试";
+                    console.error("generateMomoReview:", err);
+                } finally {
+                    appState.ai.loadingReview = false;
+                    renderResult();
+                }
+            }
+
+            function renderResult() {
+                const page = qs("#page-result");
+                if (!page) return;
+                const score = appState.game.score;
+                const mappedLabel = getScoreMappedLabel(score);
+                const ratingEl = qs("#result-rating-badge", page);
+                const relationPrefixEl = qs("#result-relation-prefix", page);
+                const commentEl = qs("#result-comment-text", page);
+                const reportTitleEl = qs("#result-report-title", page);
+                const retryWrap = qs("#result-review-retry-wrap", page);
+                const scoreWrap = qs("#result-player-scores", page);
+                const isKnowledgeMode = appState.testType === "knowledge";
+                const relationPrefix = "【你们的关系是】";
+                const reportTitle = isKnowledgeMode ? "【ai答题总结】" : "【你们的前世故事】";
+                const labelHtml = mappedLabel.replace(/【隐藏版】/g, '<span class="text-[#f59e0b]">【隐藏版】</span>');
+                const relationHtml = '<span class="text-white font-black">' + labelHtml + "</span>";
+
+                safeText(qs(".text-5xl", page), String(score));
+                safeText(qs(".text-2xl.text-\\[\\#7c3aed\\]\\/40", page), "/15");
+                if (scoreWrap) {
+                    if (isKnowledgeMode) {
+                        const ks = getKnowledgeScores();
+                        scoreWrap.classList.remove("hidden");
+                        scoreWrap.textContent = "知识得分｜我：" + ks.myScore + "/" + ks.total + " ｜ 队友：" + ks.teammateScore + "/" + ks.total;
+                    } else {
+                        scoreWrap.classList.add("hidden");
+                        scoreWrap.textContent = "";
+                    }
+                }
+
+                if (retryWrap) {
+                    retryWrap.innerHTML = "";
+                    retryWrap.classList.add("hidden");
+                }
+                if (relationPrefixEl) relationPrefixEl.textContent = relationPrefix;
+                if (reportTitleEl) reportTitleEl.textContent = reportTitle;
+
+                if (appState.ai.loadingReview) {
+                    if (ratingEl) ratingEl.innerHTML = relationHtml;
+                    if (commentEl) commentEl.textContent = "混元正在生成中，请稍候…";
+                } else if (appState.reviewLoadError) {
+                    if (ratingEl) ratingEl.innerHTML = relationHtml;
+                    if (commentEl) commentEl.textContent = appState.reviewLoadError;
+                    if (retryWrap) {
+                        retryWrap.classList.remove("hidden");
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "btn-primary-custom w-full text-sm";
+                        btn.textContent = "重试生成";
+                        btn.addEventListener("click", function () {
+                            appState.reviewLoadError = "";
+                            appState.aiReview = null;
+                            loadReviewIfNeeded();
+                        });
+                        retryWrap.appendChild(btn);
+                    }
+                } else if (appState.aiReview) {
+                    if (ratingEl) ratingEl.innerHTML = relationHtml;
+                    if (commentEl) commentEl.textContent = appState.aiReview.comment || "";
+                } else {
+                    if (ratingEl) ratingEl.innerHTML = relationHtml;
+                    if (commentEl) commentEl.textContent = "";
+                }
+
+                const list = qs(".overflow-y-auto", page);
+                if (!list) return;
+                list.innerHTML = "";
+
+                appState.game.records.forEach(function (record, idx) {
+                    const item = document.createElement("div");
+                    const rowColorClass = record.matched ? "bg-[#22c55e]/10 border border-[#22c55e]/40" : "bg-[#ef4444]/10 border border-[#ef4444]/40";
+                    const textClass = record.matched ? "text-[#16a34a]" : "text-[#dc2626]";
+                    const teammateTagClass = record.matched ? "bg-[#22c55e]" : "bg-[#ef4444]";
+                    item.className = record.matched
+                        ? "bg-white p-2.5 rounded-xl border border-[#22c55e]/40 shadow-sm relative overflow-hidden shrink-0 flex flex-col gap-1.5"
+                        : "bg-white p-2.5 rounded-xl border border-[#ef4444]/40 shadow-sm relative overflow-hidden shrink-0 flex flex-col gap-1.5";
+                    item.innerHTML = record.matched
+                        ? '<div class="absolute top-0 right-0 w-6 h-6 bg-[#22c55e]/10 rounded-bl-xl"></div>'
+                        : '<div class="absolute top-0 right-0 w-6 h-6 bg-[#ef4444]/10 rounded-bl-xl"></div>';
+                    item.innerHTML +=
+                        '<div class="text-[10px] text-[#64748b] mb-0.5 font-bold leading-tight"></div>';
+                    safeText(qs(".text-\\[10px\\]", item), (idx + 1) + ". " + record.question);
+
+                    record.options.forEach(function (opt) {
+                        const row = document.createElement("div");
+                        const mine = opt === record.myAnswer;
+                        const mate = opt === record.teammateAnswer;
+                        const selected = mine || mate;
+                        const isCorrect = isKnowledgeMode && opt === record.correctAnswer;
+                        row.className = (selected || isCorrect)
+                            ? "flex items-center justify-between px-2 py-1.5 rounded " + rowColorClass
+                            : "flex items-center justify-between px-2 py-1 rounded opacity-60";
+
+                        const span = document.createElement("span");
+                        span.className = selected ? "text-xs font-bold " + textClass : "text-xs font-medium text-[#1e293b]";
+                        if (isCorrect && !selected) span.className = "text-xs font-bold text-[#16a34a]";
+                        span.textContent = opt;
+                        row.appendChild(span);
+
+                        if (selected || isCorrect) {
+                            const tags = document.createElement("div");
+                            tags.className = "flex gap-1 shrink-0";
+                            if (isCorrect) {
+                                const ok = document.createElement("span");
+                                ok.className = "bg-[#16a34a] text-white px-1.5 py-0.5 rounded text-[8px]";
+                                ok.textContent = "正确";
+                                tags.appendChild(ok);
+                            }
+                            if (mine) {
+                                const me = document.createElement("span");
+                                me.className = "bg-[#7c3aed] text-white px-1.5 py-0.5 rounded text-[8px]";
+                                me.textContent = "我";
+                                tags.appendChild(me);
+                            }
+                            if (mate) {
+                                const tm = document.createElement("span");
+                                tm.className = teammateTagClass + " text-white px-1.5 py-0.5 rounded text-[8px]";
+                                tm.textContent = "队友";
+                                tags.appendChild(tm);
+                            }
+                            row.appendChild(tags);
+                        }
+                        item.appendChild(row);
+                    });
+
+                    list.appendChild(item);
+                });
+            }
+
+            function bindEvents() {
+                const testTypeInputs = qsa('input[name="test-type"]');
+                const difficultyWrap = qs("#knowledge-difficulty-wrap");
+                const presetGrid = qs("#question-preset-grid");
+                function renderPresetOptions() {
+                    if (!presetGrid) return;
+                    const options = getPresetOptionsByType(appState.testType);
+                    presetGrid.innerHTML = "";
+                    options.forEach(function (item) {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.dataset.value = item.value;
+                        btn.textContent = item.label;
+                        btn.className = item.value === appState.questionPreset
+                            ? "btn btn-xs h-7 min-h-0 text-[10px] bg-[#ede9fe] text-[#6d28d9] border border-[#c4b5fd] hover:bg-[#ddd6fe] px-1.5 font-medium"
+                            : "btn btn-xs h-7 min-h-0 text-[10px] bg-white/80 text-[#94a3b8] border border-[#e9d5ff]/50 hover:bg-white px-1.5 font-medium";
+                        btn.addEventListener("click", function () {
+                            appState.questionPreset = item.value || "random";
+                            const themeInput = qs("#theme-input");
+                            if (themeInput) themeInput.value = item.label;
+                            renderPresetOptions();
+                        });
+                        presetGrid.appendChild(btn);
+                    });
+                    const hasCurrent = options.some(function (item) { return item.value === appState.questionPreset; });
+                    appState.questionPreset = hasCurrent ? appState.questionPreset : "random";
+                }
+                function syncModeSelections() {
+                    const selectedType = qs('input[name="test-type"]:checked');
+                    appState.testType = selectedType ? selectedType.value : "interest";
+                    if (difficultyWrap) {
+                        if (appState.testType === "knowledge") {
+                            difficultyWrap.classList.remove("hidden");
+                        } else {
+                            difficultyWrap.classList.add("hidden");
+                        }
+                    }
+                    const selectedDifficulty = qs('input[name="knowledge-difficulty"]:checked');
+                    appState.knowledgeDifficulty = selectedDifficulty ? selectedDifficulty.value : "basic";
+                    renderPresetOptions();
+                }
+                testTypeInputs.forEach(function (input) {
+                    input.addEventListener("change", syncModeSelections);
+                });
+                const difficultyInputs = qsa('input[name="knowledge-difficulty"]');
+                difficultyInputs.forEach(function (input) {
+                    input.addEventListener("change", syncModeSelections);
+                });
+                const devInfoBtn = qs("#btn-developer-info");
+                if (devInfoBtn) {
+                    devInfoBtn.addEventListener("click", function () {
+                        const modal = qs("#developer-info-modal");
+                        if (modal && typeof modal.showModal === "function") modal.showModal();
+                    });
+                }
+                syncModeSelections();
+
+                const createBtn = qs("#btn-create-room");
+                if (createBtn) {
+                    createBtn.addEventListener("click", async function () {
+                        const themeInput = qs("#theme-input");
+                        await applyThemeFallback(themeInput && themeInput.value ? themeInput.value : "");
+                        try {
+                            const data = await roomApi("", {
+                                method: "POST",
+                                body: JSON.stringify({
+                                    theme: appState.currentTheme,
+                                    testType: appState.testType,
+                                    knowledgeDifficulty: appState.knowledgeDifficulty,
+                                    questionPreset: appState.questionPreset,
+                                    invalidThemeFallback: appState.invalidThemeFallback
+                                })
+                            });
+                            appState.currentRoomCode = data.roomCode;
+                            appState.playerId = data.playerId;
+                            appState.playerRole = data.role;
+                            appState.isHost = true;
+                            appState.teammateReady = false;
+                            showPage("page-create-room");
+                            const joined = await waitForRoomJoin(appState.currentRoomCode, 120000);
+                            if (joined) {
+                                appState.teammateReady = true;
+                                renderCreateRoom();
+                                resetGameState();
+                                appState.questionBank = [];
+                                appState.questionSource = "pending";
+                                appState.questionLoadError = "";
+                                appState.reviewLoadError = "";
+                                showPage("page-game");
+                            }
+                        } catch (err) {
+                            alert((err && err.message) ? String(err.message) : "创建房间失败");
+                        }
+                    });
+                }
+
+                const goJoinBtn = qs("#btn-go-join-room");
+                if (goJoinBtn) {
+                    goJoinBtn.addEventListener("click", function () {
+                        showPage("page-join-room");
+                    });
+                }
+
+                const joinInput = qs("#join-room-input");
+                if (joinInput) {
+                    joinInput.addEventListener("input", function () {
+                        joinInput.value = normalizeRoomCode(joinInput.value);
+                    });
+                }
+
+                const joinBtn = qs("#btn-join-room");
+                if (joinBtn) {
+                    joinBtn.addEventListener("click", async function () {
+                        const code = normalizeRoomCode(joinInput ? joinInput.value : "");
+                        if (!/^[A-Z0-9]{6}$/.test(code)) {
+                            renderJoinRoomStatus("请输入6位大写字母或数字房间号", false);
+                            return;
+                        }
+                        try {
+                            const data = await roomApi("/join", {
+                                method: "POST",
+                                body: JSON.stringify({ roomCode: code })
+                            });
+                            appState.currentRoomCode = code;
+                            appState.playerId = data.playerId;
+                            appState.playerRole = data.role;
+                            appState.currentTheme = data.room && data.room.settings ? (data.room.settings.theme || "默认主题") : "默认主题";
+                            appState.testType = data.room && data.room.settings ? (data.room.settings.testType || "interest") : "interest";
+                            appState.knowledgeDifficulty = data.room && data.room.settings ? (data.room.settings.knowledgeDifficulty || "basic") : "basic";
+                            appState.questionPreset = data.room && data.room.settings ? (data.room.settings.questionPreset || "random") : "random";
+                            appState.invalidThemeFallback = !!(data.room && data.room.settings && data.room.settings.invalidThemeFallback);
+                            const selectedTypeInput = qs('input[name="test-type"][value="' + appState.testType + '"]');
+                            if (selectedTypeInput) selectedTypeInput.checked = true;
+                            const selectedDiffInput = qs('input[name="knowledge-difficulty"][value="' + appState.knowledgeDifficulty + '"]');
+                            if (selectedDiffInput) selectedDiffInput.checked = true;
+                            appState.isHost = false;
+                            appState.teammateReady = true;
+                            renderJoinRoomStatus("加入成功，正在自动开始...", true);
+                            resetGameState();
+                            appState.questionBank = [];
+                            appState.questionSource = "pending";
+                            appState.questionLoadError = "";
+                            appState.reviewLoadError = "";
+                            setTimeout(function () {
+                                showPage("page-game");
+                            }, 300);
+                        } catch (err) {
+                            renderJoinRoomStatus((err && err.message) ? String(err.message) : "房间不存在或已过期", false);
+                        }
+                    });
+                }
+
+                const createBackBtn = qs("#btn-create-back-home");
+                if (createBackBtn) {
+                    createBackBtn.addEventListener("click", function () {
+                        showPage("page-home");
+                    });
+                }
+
+                const joinBackBtn = qs("#btn-join-back-home");
+                if (joinBackBtn) {
+                    joinBackBtn.addEventListener("click", function () {
+                        showPage("page-home");
+                    });
+                }
+
+                const againBtn = qs("#btn-play-again");
+                if (againBtn) {
+                    againBtn.addEventListener("click", function () {
+                        resetGameState();
+                        appState.currentRoomCode = "";
+                        appState.playerId = "";
+                        appState.playerRole = "";
+                        appState.isHost = false;
+                        appState.teammateReady = false;
+                        appState.questionBank = [];
+                        appState.questionSource = "pending";
+                        appState.questionLoadError = "";
+                        appState.reviewLoadError = "";
+                        appState.aiReview = null;
+                        showPage("page-home");
+                    });
+                }
+            }
+
+            window.showPage = function showPage(pageId) {
+                if (pageId === "page-game") {
+                    if (!appState.currentTheme) {
+                        const themeInput = qs("#theme-input");
+                        appState.currentTheme = themeInput && themeInput.value ? themeInput.value.trim() : "默认主题";
+                    }
+                    if (!appState.currentRoomCode || !appState.playerId) {
+                        alert("请先创建房间或加入房间后再开始");
+                        pageId = "page-home";
+                    } else if (!appState.teammateReady && appState.isHost) {
+                        alert("请等待玩家B加入后再开始");
+                        pageId = "page-create-room";
+                    }
+                    if (!appState.game.started) resetGameState();
+                    if (pageId === "page-game") loadQuestionsIfNeeded();
+                } else if (pageId === "page-create-room") {
+                    renderCreateRoom();
+                } else if (pageId === "page-join-room") {
+                    renderJoinRoomStatus("请输入房间号", false);
+                }
+
+                const pages = qsa(".page-section");
+                pages.forEach(function (page) {
+                    page.classList.add("hidden");
+                });
+
+                const target = qs("#" + pageId);
+                if (target) {
+                    target.classList.remove("hidden");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+
+                if (pageId === "page-game") {
+                    renderGame();
+                } else if (pageId === "page-result") {
+                    renderResult();
+                    loadReviewIfNeeded();
+                }
+            };
+
+            bindEvents();
+        })();
+    </script>
+</body>
+</html>
