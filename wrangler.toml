@@ -2,10 +2,7 @@ name = "mqti-kxt-ai"
 compatibility_date = "2026-05-01"
 pages_build_output_dir = "dist"
 
-[[durable_objects.bindings]]
-name = "ROOMS_DO"
-class_name = "RoomsDurableObject"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["RoomsDurableObject"]
+[[kv_namespaces]]
+binding = "ROOMS_KV"
+id = "REPLACE_WITH_PROD_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
