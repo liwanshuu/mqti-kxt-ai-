@@ -348,6 +348,7 @@
             const ROOM_CODE_TTL_MS = 5 * 60 * 1000;
             const QUESTION_COUNT = 15;
             const INVALID_THEME_PRESET_LABEL = "看不懂他写的啥，随机来一套题目好了。";
+            const DEFAULT_PUBLIC_API_ORIGIN = "https://mqti-room-api.li-wan-shuu.workers.dev";
 
             function normalizeOrigin(raw) {
                 const value = String(raw || "").trim();
@@ -370,7 +371,7 @@
                 if (window.location.protocol === "file:") {
                     return "http://localhost:8787";
                 }
-                return normalizeOrigin(window.location.origin);
+                return DEFAULT_PUBLIC_API_ORIGIN;
             }
 
             const API_ORIGIN = resolveApiOrigin();
