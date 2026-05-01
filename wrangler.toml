@@ -1,10 +1,6 @@
-name = "mqti-kxt-aihy"
+name = "mqti-kxt-ai"
 compatibility_date = "2026-05-01"
-main = "functions/_worker.js"
-
-[assets]
-directory = "./dist"
-binding = "ASSETS"
+pages_build_output_dir = "dist"
 
 [[durable_objects.bindings]]
 name = "ROOMS_DO"
